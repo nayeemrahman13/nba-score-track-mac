@@ -19,16 +19,13 @@ xcodebuild -project NBAScoreTracker/NBAScoreTracker.xcodeproj \
 
 The repo has no test target and no lint script.
 
-The regression check is one Swift executable. From the repository root, run these commands:
+The regression check is one Swift executable. From the repository root, run:
 
 ```sh
-xcrun swiftc -parse-as-library -module-cache-path /tmp/nba-swift-module-cache \
-  NBAScoreTracker/NBAScoreTracker/Models/Game.swift \
-  NBAScoreTracker/NBAScoreTracker/Services/{NBAClient,NBAService,BoxScoreCache,LogoCache,NetworkMonitor,ScoreboardSnapshotCache}.swift \
-  NBAScoreTracker/Verification/ReviewRegressions.swift \
-  -o /tmp/nba-review-regressions
-/tmp/nba-review-regressions
+./scripts/check.sh
 ```
+
+The script discovers model and service sources from the tree, compiles unoptimized (`-Onone`) while refusing `-O` / optimized flags, and runs the regression executable.
 
 Each check prints a line that starts with `PASS`.
 
