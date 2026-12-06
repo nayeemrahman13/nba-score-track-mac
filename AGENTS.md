@@ -2,7 +2,7 @@
 
 A native SwiftUI menu-bar app (macOS 13+) for live NBA scores and box-score player
 leaders. The legacy Electron/npm implementation has been removed — the repo contains
-only the Xcode project and docs.
+the Xcode project, verification/release scripts, GitHub Actions CI, and docs.
 
 ## Project layout
 
@@ -18,7 +18,9 @@ only the Xcode project and docs.
   - `Views/` — `GameListView`, `GameRowView`, `LeadersView`, `SettingsView`.
 - `NBAScoreTracker/Verification/ReviewRegressions.swift` — standalone regression
   executable, not an app test target.
-- `scripts/release.sh`, `scripts/verify_release.py` — signed release preparation and verification.
+- `scripts/check.sh` — builds and runs `ReviewRegressions.swift` unoptimized (`-Onone`), discovering model/service sources from the tree and refusing `-O` / optimized flags.
+- `scripts/release.sh`, `scripts/verify_release.py`, `scripts/ReleaseSecurity.swift` — signed release preparation and verification.
+- `.github/workflows/ci.yml` — macOS CI running `scripts/check.sh` and an unsigned `xcodebuild` build.
 - `docs/releases.md` — GitHub Releases, notarization, and Sparkle signing instructions.
 
 ## Commands
@@ -35,13 +37,10 @@ xcodebuild -project NBAScoreTracker/NBAScoreTracker.xcodeproj \
 Focused check — build and run the standalone regression executable:
 
 ```sh
-xcrun swiftc -parse-as-library -module-cache-path /tmp/nba-swift-module-cache \
-  NBAScoreTracker/NBAScoreTracker/Models/Game.swift \
-  NBAScoreTracker/NBAScoreTracker/Services/{NBAClient,NBAService,BoxScoreCache,LogoCache,NetworkMonitor,ScoreboardSnapshotCache}.swift \
-  NBAScoreTracker/Verification/ReviewRegressions.swift \
-  -o /tmp/nba-review-regressions
-/tmp/nba-review-regressions
+./scripts/check.sh
 ```
+
+`scripts/check.sh` discovers model and service sources from the tree, compiles unoptimized (`-Onone`), refuses `-O` / optimized flags so runtime `precondition` checks cannot be stripped, and runs the regression executable.
 
 These checks cover box-score progress overriding a lagging scoreboard without moving
 backward, Today's broadcaster fill and negative caching, wake/day rollover during an in-flight request,
