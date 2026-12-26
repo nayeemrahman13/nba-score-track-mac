@@ -109,7 +109,7 @@ struct ContentView: View {
     private var header: some View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 3) {
-                Text("NBA Tracker").font(.title3.weight(.semibold))
+                Text("Seams").font(.title3.weight(.semibold))
                 Text(selectedDay, format: .dateTime.weekday(.wide).month(.wide).day())
                     .font(.subheadline)
                     .foregroundStyle(.secondary)

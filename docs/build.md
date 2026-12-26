@@ -4,15 +4,15 @@ You need Xcode with the macOS 13 SDK.
 
 ## Build the app
 
-Open `NBAScoreTracker/NBAScoreTracker.xcodeproj`.
+Open `Seams/Seams.xcodeproj`.
 
-Run the `NBAScoreTracker` scheme.
+Run the `Seams` scheme.
 
 To build from a terminal, run this command from the repository root:
 
 ```sh
-xcodebuild -project NBAScoreTracker/NBAScoreTracker.xcodeproj \
-  -scheme NBAScoreTracker -configuration Debug build
+xcodebuild -project Seams/Seams.xcodeproj \
+  -scheme Seams -configuration Debug build
 ```
 
 ## Run the regression executable
@@ -23,9 +23,9 @@ The regression check is one Swift executable. From the repository root, run thes
 
 ```sh
 xcrun swiftc -parse-as-library -module-cache-path /tmp/nba-swift-module-cache \
-  NBAScoreTracker/NBAScoreTracker/Models/Game.swift \
-  NBAScoreTracker/NBAScoreTracker/Services/{NBAClient,NBAService,BoxScoreCache,LogoCache,NetworkMonitor,ScoreboardSnapshotCache}.swift \
-  NBAScoreTracker/Verification/ReviewRegressions.swift \
+  Seams/Seams/Models/Game.swift \
+  Seams/Seams/Services/{NBAClient,NBAService,BoxScoreCache,LogoCache,NetworkMonitor,ScoreboardSnapshotCache}.swift \
+  Seams/Verification/ReviewRegressions.swift \
   -o /tmp/nba-review-regressions
 /tmp/nba-review-regressions
 ```

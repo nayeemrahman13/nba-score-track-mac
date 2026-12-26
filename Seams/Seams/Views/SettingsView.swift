@@ -51,7 +51,7 @@ struct SettingsView: View {
                 settingRow(
                     icon: "power",
                     title: "Launch at Login",
-                    subtitle: "Start NBA Tracker when you log in"
+                    subtitle: "Start Seams when you log in"
                 ) {
                     Toggle("Launch at login", isOn: Binding(
                         get: { launchManager.isEnabled },
@@ -98,7 +98,7 @@ struct SettingsView: View {
 
             if launchManager.requiresApproval || launchManager.errorMessage != nil {
                 VStack(spacing: 6) {
-                    Text(launchManager.errorMessage ?? "Allow NBA Tracker in Login Items to finish setup.")
+                    Text(launchManager.errorMessage ?? "Allow Seams in Login Items to finish setup.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -112,7 +112,7 @@ struct SettingsView: View {
 
             // App Info
             VStack(spacing: 2) {
-                Text("NBA Score Tracker")
+                Text("Seams")
                     .font(.subheadline.weight(.medium))
                 Text("Version \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "") (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""))")
                     .font(.caption)

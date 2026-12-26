@@ -1,16 +1,16 @@
-# NBA Score Tracker
+# Seams
 
-NBA Score Tracker is a macOS menu bar app for NBA scores and player leaders.
+Seams is a macOS menu bar app for NBA scores and player leaders.
 
 ## Install
 
 On macOS 13 or later, install the signed app from GitHub Releases.
 
-The [latest release](https://github.com/nayeemrahman13/nba-score-track-mac/releases/latest) includes a zip named `NBAScoreTracker` plus the version, such as `NBAScoreTracker-1.0.4.zip`.
+The [latest release](https://github.com/nayeemrahman13/nba-score-track-mac/releases/latest) includes a zip named `Seams` plus the version, such as `Seams-1.0.4.zip`.
 
 1. Download that zip.
-2. Unzip it. The app inside is `NBAScoreTracker.app`.
-3. Move `NBAScoreTracker.app` into the Applications folder.
+2. Unzip it. The app inside is `Seams.app`.
+3. Move `Seams.app` into the Applications folder.
 4. Open the app.
 
 Later versions arrive through the app's own update check.
