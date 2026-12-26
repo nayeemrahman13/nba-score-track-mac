@@ -42,26 +42,21 @@ struct ContentView: View {
                          selection: Binding(get: { selectedOffset }, set: { selectDate($0) })) { offset in
                     nbaService.games[ScoreDate.key(offset: offset, now: baseDate)]?.contains { $0.status == .live } == true
                 }
-                .padding(.horizontal, 10)
-                .padding(.bottom, 10)
+                .padding(.horizontal, 12)
+                .padding(.bottom, 8)
 
                 Divider()
                 ScrollView {
                     if nbaService.games[dateKey] == nil {
                         if let error = nbaService.errors[dateKey] {
-                            stateView(icon: "wifi.exclamationmark", title: "Scores unavailable", detail: error)
+                            stateView(title: "Scores unavailable", detail: error)
                         } else {
-                            VStack(spacing: 12) {
-                                ProgressView().controlSize(.small)
-                                Text("Loading scores…").font(.callout).foregroundStyle(.secondary)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 70)
+                            LoadingRowsView()
                         }
                     } else {
                         VStack(spacing: 0) {
                             if let error = nbaService.errors[dateKey] {
-                                Label("Couldn't refresh. Showing the last update.", systemImage: "exclamationmark.arrow.triangle.2.circlepath")
+                                Label("Couldn't refresh", systemImage: "exclamationmark.triangle")
                                     .font(.subheadline)
                                     .foregroundStyle(.secondary)
                                     .padding(12)
@@ -76,6 +71,7 @@ struct ContentView: View {
                         }
                     }
                 }
+                .scrollIndicators(.hidden)
                 .frame(height: 440)
             }
             Divider()
@@ -108,12 +104,7 @@ struct ContentView: View {
 
     private var header: some View {
         HStack(spacing: 8) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text("Seams").font(.title3.weight(.semibold))
-                Text(selectedDay, format: .dateTime.weekday(.wide).month(.wide).day())
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
+            Text("Seams").font(.title3.weight(.semibold))
             Spacer()
             Button {
                 Task { await nbaService.refreshAll() }
@@ -139,7 +130,7 @@ struct ContentView: View {
             .accessibilityLabel("Settings")
             .help("Settings (⌘,)")
         }
-        .padding(14)
+        .padding(16)
         .background {
             // Calendar-style ⌘← / ⌘→ day stepping. Zero opacity keeps the
             // shortcuts active, which .hidden() would not.
@@ -176,7 +167,7 @@ struct ContentView: View {
             .foregroundStyle(.secondary)
             Spacer()
             if updateManager.updateAvailable {
-                Button("Update available…") { updateManager.checkForUpdates() }
+                Button("Install update…") { updateManager.checkForUpdates() }
                     .buttonStyle(.borderless)
                     .font(.subheadline)
                     .disabled(!updateManager.canCheckForUpdates)
@@ -186,8 +177,8 @@ struct ContentView: View {
                 .font(.subheadline)
                 .keyboardShortcut("q", modifiers: .command)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
     }
 
     @ViewBuilder
@@ -195,28 +186,78 @@ struct ContentView: View {
         if let updated = nbaService.updatedAt[dateKey] {
             let stale = nbaService.errors[dateKey] != nil || date.timeIntervalSince(updated) > 120
             let time = updated.formatted(date: .omitted, time: .shortened)
-            HStack(spacing: 5) {
-                Circle().fill(stale ? Color.orange : Color.secondary).frame(width: 5, height: 5)
+            HStack(spacing: 4) {
+                Circle().fill(stale ? Color.orange : Color.secondary).frame(width: 4, height: 4)
                     .accessibilityHidden(true)
-                Text(stale ? "Updated \(time) · Out of date" : "Updated \(time)")
+                Text(stale ? "Not updated since \(time)" : "Updated \(time)")
             }
             .help(stale ? "Scores may be out of date. Refresh to try again." : "Scores refresh automatically while this window is open.")
-        } else {
-            Text(nbaService.loadingDates.contains(dateKey) ? "Connecting to NBA…" : "Waiting for scores")
+        } else if nbaService.loadingDates.contains(dateKey) {
+            Text("Loading scores…")
         }
     }
 
-    private func stateView(icon: String, title: String, detail: String) -> some View {
-        VStack(spacing: 10) {
-            Image(systemName: icon).font(.largeTitle).foregroundStyle(.secondary)
+    private func stateView(title: String, detail: String) -> some View {
+        VStack(spacing: 12) {
             Text(title).font(.title3.weight(.semibold))
             Text(detail).font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
             Button("Try again") { Task { await nbaService.refreshAll() } }
                 .disabled(nbaService.isLoading)
         }
-        .padding(.horizontal, 30)
+        .padding(.horizontal, 32)
         .padding(.vertical, 64)
         .frame(maxWidth: .infinity)
+    }
+}
+
+private struct LoadingRowsView: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SkeletonLine(width: 54, height: 17)
+                .padding(.leading, 4)
+                .padding(.top, 8)
+
+            VStack(spacing: 8) {
+                ForEach(0..<3, id: \.self) { _ in
+                    LoadingRowView()
+                }
+            }
+        }
+        .padding(.horizontal, 12)
+        .frame(maxWidth: .infinity, alignment: .top)
+    }
+}
+
+private struct LoadingRowView: View {
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 12) {
+                SkeletonLine(width: 96, height: 18)
+                SkeletonLine(width: 96, height: 18)
+            }
+            Spacer()
+            VStack(alignment: .trailing, spacing: 8) {
+                SkeletonLine(width: 42, height: 13)
+                SkeletonLine(width: 34, height: 10)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 12)
+        .background(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(Color.primary.opacity(0.03))
+        )
+    }
+}
+
+private struct SkeletonLine: View {
+    let width: CGFloat
+    let height: CGFloat
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: height / 2, style: .continuous)
+            .fill(Color.primary.opacity(0.09))
+            .frame(width: width, height: height)
     }
 }
 
@@ -265,17 +306,17 @@ private struct DayChip: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 1) {
+            VStack(spacing: 0) {
                 Text(title)
-                    .font(.caption.weight(isSelected ? .semibold : .regular))
+                    .font(.caption)
                     .lineLimit(1)
                 Text(day, format: .dateTime.day())
-                    .font(.system(.title3, design: .rounded, weight: isSelected ? .semibold : .regular))
+                    .font(.system(.title3, design: .rounded))
                     .monospacedDigit()
             }
             .foregroundStyle(isSelected ? .primary : .secondary)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 6)
+            .padding(.vertical, 8)
             .background {
                 if isSelected {
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -288,7 +329,7 @@ private struct DayChip: View {
             }
             .overlay(alignment: .topTrailing) {
                 if isLive {
-                    Circle().fill(.red).frame(width: 5, height: 5).padding(6)
+                    Circle().fill(.red).frame(width: 4, height: 4).padding(4)
                 }
             }
             .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))

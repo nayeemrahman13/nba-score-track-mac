@@ -18,8 +18,8 @@ struct GameListView: View {
         if games.isEmpty {
             emptyState
         } else {
-            LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
-                section("Live", games: liveGames, isLive: true)
+            LazyVStack(spacing: 0) {
+                section("Live", games: liveGames)
                 section("Upcoming", games: upcomingGames)
                 section("Final", games: finishedGames)
             }
@@ -29,59 +29,44 @@ struct GameListView: View {
     }
 
     @ViewBuilder
-    private func section(_ title: String, games: [Game], isLive: Bool = false) -> some View {
+    private func section(_ title: String, games: [Game]) -> some View {
         if !games.isEmpty {
             Section {
                 ForEach(games) { game in
                     GameRowView(game: game, isExpanded: expanded.contains(game.id)) {
                         withAnimation(motion) { expanded.formSymmetricDifference([game.id]) }
                     }
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 3)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 4)
                     // LazyVStack reuses a row's rendered view, without updating it,
                     // when its ID moves to another section's ForEach.
                     .id("\(game.id):\(game.status.rawValue)")
                     .transition(.opacity)
                 }
             } header: {
-                sectionHeader(title, isLive: isLive)
+                sectionHeader(title)
             }
         }
     }
 
     private var emptyState: some View {
-        VStack(spacing: 8) {
-            Image(systemName: "sportscourt")
-                .font(.largeTitle.weight(.light))
-                .foregroundStyle(.secondary)
-            Text("No games \(dayPhrase)")
-                .font(.body.weight(.medium))
-                .foregroundStyle(.secondary)
-            Text("Pick another day above.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 70)
+        Text("No games \(dayPhrase)")
+            .font(.body.weight(.medium))
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 72)
     }
 
-    private func sectionHeader(_ title: String, isLive: Bool = false) -> some View {
-        HStack(spacing: 6) {
-            Text(title.uppercased())
-                .font(.subheadline.weight(.semibold))
+    private func sectionHeader(_ title: String) -> some View {
+        HStack {
+            Text(title)
+                .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
-            if isLive {
-                Circle()
-                    .fill(.red)
-                    .frame(width: 6, height: 6)
-            }
             Spacer()
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 6)
-        // One material layer over the scrolling rows; the panel itself uses
-        // the menu bar window's own background rather than a second blur.
-        .background(.bar)
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        .padding(.bottom, 4)
     }
 
     private var liveGames: [Game] { games.filter { $0.status == .live } }

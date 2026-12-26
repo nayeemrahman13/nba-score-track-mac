@@ -73,6 +73,6 @@ Each appcast points to the ZIP under its specific release tag. The feed requires
 
 ## Verify an update
 
-Install the earlier signed release in Applications, then publish a release with a higher build number. In Settings, choose **Check for Updates** and confirm that the app downloads, replaces itself, and relaunches at the new version. Also check automatic update detection, the menu bar reminder, opting out of checks, and installing downloaded updates when the app quits.
+Install the earlier signed release in Applications, then publish a release with a higher build number. In Settings, choose **Check for updates** and confirm that the app downloads, replaces itself, and relaunches at the new version. Also check automatic update detection, the menu bar reminder, opting out of checks, and installing downloaded updates when the app quits.
 
 Automatic checks start enabled. Automatic downloading and installation start disabled until the user enables them in Settings. Sparkle does not send system profile information. A scheduled update can show a reminder in the menu bar; a manual check opens Sparkle's update window.

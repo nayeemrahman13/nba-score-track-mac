@@ -5,7 +5,6 @@ struct GameRowView: View {
     let game: Game
     let isExpanded: Bool
     let onToggle: () -> Void
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isHovering = false
     @FocusState private var isFocused: Bool
     
@@ -53,7 +52,7 @@ struct GameRowView: View {
             VStack(alignment: .trailing, spacing: 4) {
                 statusLabel
                 if !game.broadcaster.isEmpty {
-                    broadcasterBadge
+                    broadcasterLabel
                 }
             }
             
@@ -65,8 +64,8 @@ struct GameRowView: View {
                     .rotationEffect(.degrees(isExpanded ? 90 : 0))
             }
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 12)
         .contentShape(Rectangle())
     }
     
@@ -92,14 +91,9 @@ struct GameRowView: View {
     private var statusLabel: some View {
         switch game.status {
         case .live:
-            HStack(spacing: 4) {
-                Circle()
-                    .fill(.red)
-                    .frame(width: 5, height: 5)
-                Text(game.statusText)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.red)
-            }
+            Text(game.statusText)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.red)
         case .finished:
             Text(game.statusText.isEmpty ? "Final" : game.statusText)
                 .font(.subheadline.weight(.medium))
@@ -119,25 +113,16 @@ struct GameRowView: View {
         return game.startDate?.formatted(date: .omitted, time: .shortened) ?? game.statusText
     }
 
-    private var broadcasterBadge: some View {
+    private var broadcasterLabel: some View {
         Text(game.broadcaster)
-            .font(.caption2.weight(.semibold))
+            .font(.caption)
             .foregroundStyle(.secondary)
-            .padding(.horizontal, 5)
-            .padding(.vertical, 2)
-            .background(
-                RoundedRectangle(cornerRadius: 4)
-                    .fill(Color.secondary.opacity(0.15))
-            )
     }
     
     // MARK: - Expanded Content
     
     private var expandedContent: some View {
         VStack(spacing: 8) {
-            Divider()
-                .padding(.horizontal, 8)
-            
             if !game.awayTeam.leaders.isEmpty {
                 LeadersView(teamName: game.awayTeam.tricode, leaders: game.awayTeam.leaders)
             }
@@ -148,7 +133,7 @@ struct GameRowView: View {
             
             if game.awayTeam.leaders.isEmpty && game.homeTeam.leaders.isEmpty {
                 if game.isLoadingLeaders {
-                    HStack(spacing: 6) {
+                    HStack(spacing: 8) {
                         ProgressView().controlSize(.mini)
                         Text("Loading leaders…")
                             .font(.subheadline)
@@ -163,8 +148,8 @@ struct GameRowView: View {
                 }
             }
         }
-        .padding(.horizontal, 8)
-        .padding(.bottom, 8)
+        .padding(.horizontal, 12)
+        .padding(.bottom, 12)
     }
 }
 
@@ -237,11 +222,8 @@ private struct TeamLogoView: View {
 
 /// Native focus/keyboard semantics with immediate pressed feedback.
 private struct ScoreRowButtonStyle: ButtonStyle {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .background(Color.primary.opacity(configuration.isPressed ? 0.07 : 0))
-            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
     }
 }

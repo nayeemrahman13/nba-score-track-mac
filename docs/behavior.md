@@ -284,19 +284,19 @@ Launch at login is reloaded when **Settings** appears and when the app becomes a
 
 The footer shows the update time for the selected day.
 
-The footer adds **Out of date** when that day has an error or the update is older than 120 seconds.
+The footer reads **Not updated since** that time when the day has an error or the update is older than 120 seconds.
 
-The first load of a day shows **Loading scores…**.
+The first load of a day shows static placeholders shaped like score rows.
 
 A failed first load shows **Scores unavailable** and **Try again**.
 
-A later failure keeps the games and shows **Couldn't refresh. Showing the last update.**
+A later failure keeps the games and shows **Couldn't refresh**.
 
 A successful empty day shows **No games** with the day name.
 
-When the selected day has no update time and a load is in progress, the footer shows **Connecting to NBA…**.
+When the selected day has no update time and a load is in progress, the footer shows **Loading scores…**.
 
-When the selected day has no update time and no load is in progress, the footer shows **Waiting for scores**.
+When the selected day has no update time and no load is in progress, the footer has no status text.
 
 Live rows and final rows are buttons. Upcoming rows are not buttons.
 
@@ -316,9 +316,9 @@ Sparkle 2.10.0 checks for updates.
 
 Automatic checks are on at first launch.
 
-Automatic download is off until the user turns on **Install Updates** in **Settings**.
+Automatic download is off until the user turns on **Install updates automatically** in **Settings**.
 
-The button reads **Check for Updates…**. When an update is ready, the button reads **Install Available Update…**.
+The button reads **Check for updates…**. When an update is ready, the button reads **Install update…**.
 
 The app reads `appcast.xml` from the latest GitHub release of this repo. [Prepare a public release](releases.md) covers signing and publishing.
 
