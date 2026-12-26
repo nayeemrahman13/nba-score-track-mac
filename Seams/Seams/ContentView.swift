@@ -212,8 +212,9 @@ struct ContentView: View {
 private struct LoadingRowsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            SkeletonLine(width: 54, height: 14)
+            SkeletonLine(width: 54, height: 17)
                 .padding(.leading, 4)
+                .padding(.vertical, 6)
 
             VStack(spacing: 6) {
                 ForEach(0..<3, id: \.self) { _ in
@@ -230,14 +231,14 @@ private struct LoadingRowsView: View {
 private struct LoadingRowView: View {
     var body: some View {
         HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 9) {
-                SkeletonLine(width: 88, height: 13)
-                SkeletonLine(width: 88, height: 13)
+            VStack(alignment: .leading, spacing: 12) {
+                SkeletonLine(width: 96, height: 18)
+                SkeletonLine(width: 96, height: 18)
             }
             Spacer()
-            VStack(alignment: .trailing, spacing: 9) {
-                SkeletonLine(width: 42, height: 12)
-                SkeletonLine(width: 34, height: 9)
+            VStack(alignment: .trailing, spacing: 8) {
+                SkeletonLine(width: 42, height: 13)
+                SkeletonLine(width: 34, height: 10)
             }
         }
         .padding(.horizontal, 10)
