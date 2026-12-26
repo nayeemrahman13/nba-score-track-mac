@@ -216,7 +216,6 @@ private struct LoadingRowsView: View {
             SkeletonLine(width: 54, height: 17)
                 .padding(.leading, 4)
                 .padding(.top, 8)
-                .padding(.bottom, 4)
 
             VStack(spacing: 8) {
                 ForEach(0..<3, id: \.self) { _ in
@@ -225,7 +224,6 @@ private struct LoadingRowsView: View {
             }
         }
         .padding(.horizontal, 12)
-        .padding(.top, 8)
         .frame(maxWidth: .infinity, alignment: .top)
     }
 }
