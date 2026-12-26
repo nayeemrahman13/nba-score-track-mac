@@ -30,9 +30,9 @@ struct LeadersView: View {
                     Spacer()
                     
                     HStack(spacing: 10) {
-                        statValue(player.points)
-                        statValue(player.rebounds)
-                        statValue(player.assists)
+                        statValue(player.points, singular: "point", plural: "points")
+                        statValue(player.rebounds, singular: "rebound", plural: "rebounds")
+                        statValue(player.assists, singular: "assist", plural: "assists")
                     }
                 }
             }
@@ -46,11 +46,12 @@ struct LeadersView: View {
             .frame(width: 28)
     }
 
-    private func statValue(_ value: Int) -> some View {
+    private func statValue(_ value: Int, singular: String, plural: String) -> some View {
         Text("\(value)")
             .font(.system(.subheadline, design: .rounded, weight: .semibold))
             .monospacedDigit()
             .frame(width: 28)
+            .accessibilityLabel("\(value) \(value == 1 ? singular : plural)")
     }
 }
 
