@@ -2,7 +2,7 @@ import SwiftUI
 import AppKit
 
 @main
-struct NBAScoreTrackerApp: App {
+struct SeamsApp: App {
     @NSApplicationDelegateAdaptor(TrackerAppDelegate.self) private var appDelegate
     @StateObject private var nbaService = NBAService(snapshotCache: .shared)
     @StateObject private var updateManager = UpdateManager.shared
@@ -26,7 +26,7 @@ struct NBAScoreTrackerApp: App {
         } label: {
             Image(systemName: updateManager.updateAvailable ? "arrow.down.circle.fill" : "basketball.fill")
                 .symbolRenderingMode(.hierarchical)
-                .help(updateManager.updateAvailable ? "NBA Tracker update available" : "NBA Tracker")
+                .help(updateManager.updateAvailable ? "Seams update available" : "Seams")
         }
         .menuBarExtraStyle(.window)
     }

@@ -1,4 +1,4 @@
-# NBA Score Tracker (macOS menu bar)
+# Seams (macOS menu bar)
 
 A native SwiftUI menu-bar app (macOS 13+) for live NBA scores and box-score player
 leaders. The legacy Electron/npm implementation has been removed — the repo contains
@@ -6,9 +6,9 @@ only the Xcode project and docs.
 
 ## Project layout
 
-- `NBAScoreTracker/NBAScoreTracker.xcodeproj` — the Xcode project (macOS 13+, `SWIFT_STRICT_CONCURRENCY = complete`).
-- `NBAScoreTracker/NBAScoreTracker/` — app source:
-  - `NBAScoreTrackerApp.swift`, `ContentView.swift` — app entry and menu-bar UI.
+- `Seams/Seams.xcodeproj` — the Xcode project (macOS 13+, `SWIFT_STRICT_CONCURRENCY = complete`).
+- `Seams/Seams/` — app source:
+  - `SeamsApp.swift`, `ContentView.swift` — app entry and menu-bar UI.
   - `Models/Game.swift` — scoreboard/box-score models and cached `ScoreDate` timezone formatters.
   - `Services/` — `NBAClient` (HTTP, decoding, CDN date validation, CDN `304` conditional cache, dated stats
     fallback, broadcaster negative cache), `NBAService` (published UI state, decoupled foreground/future lanes,
@@ -16,7 +16,7 @@ only the Xcode project and docs.
     `LogoCache` (L1/L2 downsampled team logos), `NetworkMonitor` (`NWPathMonitor` reachability),
     `ScoreboardSnapshotCache` (cold-start snapshot), `LaunchAtLoginManager` (login item), `UpdateManager` (Sparkle).
   - `Views/` — `GameListView`, `GameRowView`, `LeadersView`, `SettingsView`.
-- `NBAScoreTracker/Verification/ReviewRegressions.swift` — standalone regression
+- `Seams/Verification/ReviewRegressions.swift` — standalone regression
   executable, not an app test target.
 - `scripts/release.sh`, `scripts/verify_release.py` — signed release preparation and verification.
 - `docs/releases.md` — GitHub Releases, notarization, and Sparkle signing instructions.
@@ -26,19 +26,19 @@ only the Xcode project and docs.
 Build the app:
 
 ```sh
-xcodebuild -project NBAScoreTracker/NBAScoreTracker.xcodeproj \
-  -scheme NBAScoreTracker -configuration Debug build
+xcodebuild -project Seams/Seams.xcodeproj \
+  -scheme Seams -configuration Debug build
 ```
 
-(or open the project in Xcode and run the `NBAScoreTracker` scheme.)
+(or open the project in Xcode and run the `Seams` scheme.)
 
 Focused check — build and run the standalone regression executable:
 
 ```sh
 xcrun swiftc -parse-as-library -module-cache-path /tmp/nba-swift-module-cache \
-  NBAScoreTracker/NBAScoreTracker/Models/Game.swift \
-  NBAScoreTracker/NBAScoreTracker/Services/{NBAClient,NBAService,BoxScoreCache,LogoCache,NetworkMonitor,ScoreboardSnapshotCache}.swift \
-  NBAScoreTracker/Verification/ReviewRegressions.swift \
+  Seams/Seams/Models/Game.swift \
+  Seams/Seams/Services/{NBAClient,NBAService,BoxScoreCache,LogoCache,NetworkMonitor,ScoreboardSnapshotCache}.swift \
+  Seams/Verification/ReviewRegressions.swift \
   -o /tmp/nba-review-regressions
 /tmp/nba-review-regressions
 ```
@@ -99,6 +99,7 @@ exists there — `cdn.nba.com`'s `_10` object is stale, frozen at a 2020 Finals 
 
 ## Gotchas and boundaries
 
+- The app is branded Seams, but its bundle identifier, Sparkle signing account, reverse-DNS labels, and existing cache directory names intentionally retain `NBAScoreTracker` so updates, login items, signing, and cached state remain continuous.
 - The schedule uses five single-day chips (Yesterday, Today, and three dated days),
   not a combined Upcoming tab. Keep expansion state above rows so it survives section changes.
 - **NBA's endpoints are unofficial and undocumented.** They can change shape or what

@@ -15,6 +15,7 @@ if [[ ! "$release_version" =~ ^[0-9]+(\.[0-9]+){0,2}$ || ! "$release_build" =~ ^
 fi
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 team_id="${NBA_RELEASE_TEAM_ID:-E4Y8VJA2GT}"
+# Keep the original bundle identifier and keychain account so existing installs keep updating.
 bundle_id="com.nayeemrahman.NBAScoreTracker"
 repository="https://github.com/nayeemrahman13/nba-score-track-mac"
 release_tag="v${release_version}"
@@ -30,14 +31,14 @@ fi
 mkdir -p "$repo_root/build"
 work_dir="$(mktemp -d "$repo_root/build/release.XXXXXX")"
 staging_dir="$work_dir/assets"
-archive_path="$work_dir/NBAScoreTracker.xcarchive"
+archive_path="$work_dir/Seams.xcarchive"
 package_dir="$repo_root/build/SourcePackages"
 
 # Check authentication before spending time on the archive.
 xcrun notarytool history --keychain-profile "$notary_profile" --output-format json > "$work_dir/notary-history.json"
 
-xcodebuild -project "$repo_root/NBAScoreTracker/NBAScoreTracker.xcodeproj" \
-    -scheme NBAScoreTracker -configuration Release -destination 'generic/platform=macOS' \
+xcodebuild -project "$repo_root/Seams/Seams.xcodeproj" \
+    -scheme Seams -configuration Release -destination 'generic/platform=macOS' \
     -archivePath "$archive_path" -derivedDataPath "$work_dir/DerivedData" \
     -clonedSourcePackagesDirPath "$package_dir" -onlyUsePackageVersionsFromResolvedFile \
     "DEVELOPMENT_TEAM=$team_id" "MARKETING_VERSION=$release_version" "CURRENT_PROJECT_VERSION=$release_build" \
@@ -53,7 +54,7 @@ xcodebuild -exportArchive -archivePath "$archive_path" -exportPath "$work_dir/ex
     -exportOptionsPlist "$work_dir/ExportOptions.plist" > "$work_dir/export.log" 2>&1 \
     || { tail -n 60 "$work_dir/export.log" >&2; exit 1; }
 
-app_path="$work_dir/export/NBAScoreTracker.app"
+app_path="$work_dir/export/Seams.app"
 python3 "$repo_root/scripts/verify_release.py" "$app_path" --team-id "$team_id"
 ditto -c -k --keepParent "$app_path" "$work_dir/notarization.zip"
 xcrun notarytool submit "$work_dir/notarization.zip" --keychain-profile "$notary_profile" \
@@ -69,10 +70,10 @@ xcrun stapler staple "$app_path"
 python3 "$repo_root/scripts/verify_release.py" "$app_path" --team-id "$team_id" --notarized
 
 mkdir -p "$staging_dir"
-update_archive="$staging_dir/NBAScoreTracker-$release_version.zip"
+update_archive="$staging_dir/Seams-$release_version.zip"
 ditto -c -k --keepParent "$app_path" "$update_archive"
 if [[ $# == 4 ]]; then
-    cp "$4" "$staging_dir/NBAScoreTracker-$release_version.md"
+    cp "$4" "$staging_dir/Seams-$release_version.md"
 fi
 sparkle_tools="$package_dir/artifacts/sparkle/Sparkle/bin"
 "$sparkle_tools/generate_appcast" --account "$bundle_id" \
