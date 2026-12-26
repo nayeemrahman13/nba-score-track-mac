@@ -42,8 +42,8 @@ struct ContentView: View {
                          selection: Binding(get: { selectedOffset }, set: { selectDate($0) })) { offset in
                     nbaService.games[ScoreDate.key(offset: offset, now: baseDate)]?.contains { $0.status == .live } == true
                 }
-                .padding(.horizontal, 10)
-                .padding(.bottom, 10)
+                .padding(.horizontal, 12)
+                .padding(.bottom, 8)
 
                 Divider()
                 ScrollView {
@@ -130,7 +130,7 @@ struct ContentView: View {
             .accessibilityLabel("Settings")
             .help("Settings (⌘,)")
         }
-        .padding(14)
+        .padding(16)
         .background {
             // Calendar-style ⌘← / ⌘→ day stepping. Zero opacity keeps the
             // shortcuts active, which .hidden() would not.
@@ -177,8 +177,8 @@ struct ContentView: View {
                 .font(.subheadline)
                 .keyboardShortcut("q", modifiers: .command)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
     }
 
     @ViewBuilder
@@ -186,8 +186,8 @@ struct ContentView: View {
         if let updated = nbaService.updatedAt[dateKey] {
             let stale = nbaService.errors[dateKey] != nil || date.timeIntervalSince(updated) > 120
             let time = updated.formatted(date: .omitted, time: .shortened)
-            HStack(spacing: 5) {
-                Circle().fill(stale ? Color.orange : Color.secondary).frame(width: 5, height: 5)
+            HStack(spacing: 4) {
+                Circle().fill(stale ? Color.orange : Color.secondary).frame(width: 4, height: 4)
                     .accessibilityHidden(true)
                 Text(stale ? "Not updated since \(time)" : "Updated \(time)")
             }
@@ -198,13 +198,13 @@ struct ContentView: View {
     }
 
     private func stateView(title: String, detail: String) -> some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 12) {
             Text(title).font(.title3.weight(.semibold))
             Text(detail).font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
             Button("Try again") { Task { await nbaService.refreshAll() } }
                 .disabled(nbaService.isLoading)
         }
-        .padding(.horizontal, 30)
+        .padding(.horizontal, 32)
         .padding(.vertical, 64)
         .frame(maxWidth: .infinity)
     }
@@ -215,15 +215,16 @@ private struct LoadingRowsView: View {
         VStack(alignment: .leading, spacing: 8) {
             SkeletonLine(width: 54, height: 17)
                 .padding(.leading, 4)
-                .padding(.vertical, 6)
+                .padding(.top, 8)
+                .padding(.bottom, 4)
 
-            VStack(spacing: 6) {
+            VStack(spacing: 8) {
                 ForEach(0..<3, id: \.self) { _ in
                     LoadingRowView()
                 }
             }
         }
-        .padding(.horizontal, 10)
+        .padding(.horizontal, 12)
         .padding(.top, 8)
         .frame(maxWidth: .infinity, alignment: .top)
     }
@@ -242,8 +243,8 @@ private struct LoadingRowView: View {
                 SkeletonLine(width: 34, height: 10)
             }
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 12)
         .background(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .fill(Color.primary.opacity(0.03))
@@ -307,7 +308,7 @@ private struct DayChip: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 1) {
+            VStack(spacing: 0) {
                 Text(title)
                     .font(.caption)
                     .lineLimit(1)
@@ -317,7 +318,7 @@ private struct DayChip: View {
             }
             .foregroundStyle(isSelected ? .primary : .secondary)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 6)
+            .padding(.vertical, 8)
             .background {
                 if isSelected {
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -330,7 +331,7 @@ private struct DayChip: View {
             }
             .overlay(alignment: .topTrailing) {
                 if isLive {
-                    Circle().fill(.red).frame(width: 5, height: 5).padding(6)
+                    Circle().fill(.red).frame(width: 4, height: 4).padding(4)
                 }
             }
             .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))

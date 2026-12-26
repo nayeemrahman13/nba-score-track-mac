@@ -5,7 +5,7 @@ struct LeadersView: View {
     let leaders: [Player]
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 Text("\(teamName) Leaders")
                     .font(.subheadline.weight(.semibold))
@@ -13,7 +13,7 @@ struct LeadersView: View {
 
                 Spacer()
 
-                HStack(spacing: 10) {
+                HStack(spacing: 8) {
                     statLabel("pts")
                     statLabel("reb")
                     statLabel("ast")
@@ -29,7 +29,7 @@ struct LeadersView: View {
                     
                     Spacer()
                     
-                    HStack(spacing: 10) {
+                    HStack(spacing: 8) {
                         statValue(player.points, singular: "point", plural: "points")
                         statValue(player.rebounds, singular: "rebound", plural: "rebounds")
                         statValue(player.assists, singular: "assist", plural: "assists")

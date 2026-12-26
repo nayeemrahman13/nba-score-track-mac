@@ -42,7 +42,7 @@ struct SettingsView: View {
                 .opacity(0)
                 .accessibilityHidden(true)
             }
-            .padding(14)
+            .padding(16)
 
             Divider()
 
@@ -80,13 +80,13 @@ struct SettingsView: View {
                     }
                     .disabled(!updateManager.canCheckForUpdates)
                 }
-                .padding(.horizontal, 14)
+                .padding(.horizontal, 16)
                 .padding(.top, 12)
             }
             .padding(.vertical, 8)
 
             if launchManager.requiresApproval || launchManager.errorMessage != nil {
-                VStack(spacing: 6) {
+                VStack(spacing: 8) {
                     Text(launchManager.errorMessage ?? "Allow Seams in Login Items to finish setup.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
@@ -121,7 +121,7 @@ struct SettingsView: View {
             Spacer()
             trailing()
         }
-        .padding(.horizontal, 14)
+        .padding(.horizontal, 16)
         .padding(.vertical, 8)
     }
 }

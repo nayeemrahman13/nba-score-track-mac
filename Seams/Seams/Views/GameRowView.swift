@@ -64,8 +64,8 @@ struct GameRowView: View {
                     .rotationEffect(.degrees(isExpanded ? 90 : 0))
             }
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 12)
         .contentShape(Rectangle())
     }
     
@@ -133,7 +133,7 @@ struct GameRowView: View {
             
             if game.awayTeam.leaders.isEmpty && game.homeTeam.leaders.isEmpty {
                 if game.isLoadingLeaders {
-                    HStack(spacing: 6) {
+                    HStack(spacing: 8) {
                         ProgressView().controlSize(.mini)
                         Text("Loading leaders…")
                             .font(.subheadline)
@@ -148,8 +148,8 @@ struct GameRowView: View {
                 }
             }
         }
-        .padding(.horizontal, 10)
-        .padding(.bottom, 10)
+        .padding(.horizontal, 12)
+        .padding(.bottom, 12)
     }
 }
 
