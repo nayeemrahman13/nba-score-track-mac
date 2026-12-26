@@ -236,7 +236,7 @@ actor NBAClient: NBAFetching {
     private var conditionalCache: [URL: ConditionalCacheEntry] = [:]
     private(set) var decodeCount = 0
     // The CDN live scoreboard omits national TV, which the dated stats feed has.
-    // Learned per game ID so every tab shows the same broadcaster badges; empty
+    // Learned per game ID so every tab shows the same broadcaster; empty
     // strings negative-cache local-only games to stop 30-minute stats retries.
     private var broadcasters: [String: CachedBroadcaster] = [:]
     private var broadcasterAttempts: [LeagueDate: Date] = [:]

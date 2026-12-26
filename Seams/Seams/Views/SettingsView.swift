@@ -48,11 +48,7 @@ struct SettingsView: View {
 
             // Settings List
             VStack(spacing: 0) {
-                settingRow(
-                    icon: "power",
-                    title: "Launch at Login",
-                    subtitle: "Start Seams when you log in"
-                ) {
+                settingRow(title: "Launch at login") {
                     Toggle("Launch at login", isOn: Binding(
                         get: { launchManager.isEnabled },
                         set: { launchManager.setEnabled($0) }
@@ -60,11 +56,7 @@ struct SettingsView: View {
                     .toggleStyle(.switch)
                     .labelsHidden()
                 }
-                settingRow(
-                    icon: "arrow.clockwise",
-                    title: "Check for Updates",
-                    subtitle: "Look for updates automatically"
-                ) {
+                settingRow(title: "Check for updates automatically") {
                     Toggle("Check for updates automatically", isOn: Binding(
                         get: { updateManager.automaticallyChecksForUpdates },
                         set: { updateManager.setAutomaticChecks($0) }
@@ -72,12 +64,8 @@ struct SettingsView: View {
                     .toggleStyle(.switch)
                     .labelsHidden()
                 }
-                settingRow(
-                    icon: "arrow.down.circle",
-                    title: "Install Updates",
-                    subtitle: "Download and install when you quit"
-                ) {
-                    Toggle("Download and install updates automatically", isOn: Binding(
+                settingRow(title: "Install updates automatically") {
+                    Toggle("Install updates automatically", isOn: Binding(
                         get: { updateManager.automaticallyDownloadsUpdates },
                         set: { updateManager.setAutomaticDownloads($0) }
                     ))
@@ -87,11 +75,12 @@ struct SettingsView: View {
                 }
 
                 HStack {
-                    Button(updateManager.updateAvailable ? "Install Available Update…" : "Check for Updates…") {
+                    Button(updateManager.updateAvailable ? "Install update…" : "Check for updates…") {
                         updateManager.checkForUpdates()
                     }
                     .disabled(!updateManager.canCheckForUpdates)
                 }
+                .padding(.horizontal, 14)
                 .padding(.top, 12)
             }
             .padding(.vertical, 8)
@@ -111,14 +100,10 @@ struct SettingsView: View {
             Spacer(minLength: 16)
 
             // App Info
-            VStack(spacing: 2) {
-                Text("Seams")
-                    .font(.subheadline.weight(.medium))
-                Text("Version \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "") (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""))")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            .padding(.bottom, 12)
+            Text("Version \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "") (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""))")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .padding(.bottom, 12)
         }
         .frame(maxWidth: .infinity)
         .onAppear { launchManager.refresh() }
@@ -128,27 +113,12 @@ struct SettingsView: View {
     }
 
     private func settingRow<Content: View>(
-        icon: String,
         title: String,
-        subtitle: String,
         @ViewBuilder trailing: () -> Content
     ) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: icon)
-                .font(.body)
-                .foregroundStyle(.secondary)
-                .frame(width: 24)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.body)
-                Text(subtitle)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
+        HStack {
+            Text(title)
             Spacer()
-
             trailing()
         }
         .padding(.horizontal, 14)

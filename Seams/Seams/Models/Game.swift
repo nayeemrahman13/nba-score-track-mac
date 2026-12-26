@@ -290,16 +290,16 @@ struct Player: Identifiable, Codable, Equatable, Sendable {
             let body = trimmed.dropFirst(2)
             if let mIndex = body.firstIndex(of: "M") {
                 let mins = String(body[..<mIndex])
-                if let m = Int(mins), m > 0 { return "\(m) MIN" }
+                if let m = Int(mins), m > 0 { return m == 1 ? "1 minute" : "\(m) minutes" }
                 if mins == "0", let sIndex = body.firstIndex(of: "S"),
                    let secs = Double(body[body.index(after: mIndex)..<sIndex]), secs > 0 {
-                    return "<1 MIN"
+                    return "under a minute"
                 }
                 return nil
             }
         }
         if let m = Int(trimmed.split(separator: ":").first ?? ""), m > 0 {
-            return "\(m) MIN"
+            return m == 1 ? "1 minute" : "\(m) minutes"
         }
         return nil
     }
@@ -308,12 +308,12 @@ struct Player: Identifiable, Codable, Equatable, Sendable {
         var parts = [name]
         if !position.isEmpty { parts[0] += " (\(position))" }
         if let minText = formattedMinutes { parts.append(minText) }
-        if fga > 0 { parts.append("FG \(fgm)-\(fga)") }
-        if threePa > 0 { parts.append("3PT \(threePm)-\(threePa)") }
-        if fta > 0 { parts.append("FT \(ftm)-\(fta)") }
-        if steals > 0 { parts.append("\(steals) STL") }
-        if blocks > 0 { parts.append("\(blocks) BLK") }
-        return parts.joined(separator: " · ")
+        if fga > 0 { parts.append("\(fgm)-\(fga) field goals") }
+        if threePa > 0 { parts.append("\(threePm)-\(threePa) three-pointers") }
+        if fta > 0 { parts.append("\(ftm)-\(fta) free throws") }
+        if steals > 0 { parts.append(steals == 1 ? "1 steal" : "\(steals) steals") }
+        if blocks > 0 { parts.append(blocks == 1 ? "1 block" : "\(blocks) blocks") }
+        return parts.joined(separator: ", ")
     }
 }
 

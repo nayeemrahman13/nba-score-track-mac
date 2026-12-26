@@ -720,7 +720,7 @@ private struct ReviewRegressions {
         ])
         let tieBroken = try await api.leaders(for: game)
         let firstLeader = tieBroken.homeTeam.leaders.first!
-        precondition(firstLeader.id == "nba:2" && firstLeader.formattedMinutes == "4 MIN" && firstLeader.detailTooltip.contains("1 STL"))
+        precondition(firstLeader.id == "nba:2" && firstLeader.formattedMinutes == "4 minutes" && firstLeader.detailTooltip.contains("1 steal"))
         print("PASS: player leader tie-breaking prefers active players and preserves detailed box-score stats")
 
         // Verify queued follow-up enrichment when a game turns live during an in-flight leader batch.

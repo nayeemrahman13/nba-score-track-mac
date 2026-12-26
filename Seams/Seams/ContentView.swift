@@ -49,19 +49,14 @@ struct ContentView: View {
                 ScrollView {
                     if nbaService.games[dateKey] == nil {
                         if let error = nbaService.errors[dateKey] {
-                            stateView(icon: "wifi.exclamationmark", title: "Scores unavailable", detail: error)
+                            stateView(title: "Scores unavailable", detail: error)
                         } else {
-                            VStack(spacing: 12) {
-                                ProgressView().controlSize(.small)
-                                Text("Loading scores…").font(.callout).foregroundStyle(.secondary)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 70)
+                            LoadingRowsView()
                         }
                     } else {
                         VStack(spacing: 0) {
                             if let error = nbaService.errors[dateKey] {
-                                Label("Couldn't refresh. Showing the last update.", systemImage: "exclamationmark.arrow.triangle.2.circlepath")
+                                Label("Couldn't refresh", systemImage: "exclamationmark.triangle")
                                     .font(.subheadline)
                                     .foregroundStyle(.secondary)
                                     .padding(12)
@@ -108,12 +103,7 @@ struct ContentView: View {
 
     private var header: some View {
         HStack(spacing: 8) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text("Seams").font(.title3.weight(.semibold))
-                Text(selectedDay, format: .dateTime.weekday(.wide).month(.wide).day())
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
+            Text("Seams").font(.title3.weight(.semibold))
             Spacer()
             Button {
                 Task { await nbaService.refreshAll() }
@@ -176,7 +166,7 @@ struct ContentView: View {
             .foregroundStyle(.secondary)
             Spacer()
             if updateManager.updateAvailable {
-                Button("Update available…") { updateManager.checkForUpdates() }
+                Button("Install update…") { updateManager.checkForUpdates() }
                     .buttonStyle(.borderless)
                     .font(.subheadline)
                     .disabled(!updateManager.canCheckForUpdates)
@@ -198,17 +188,16 @@ struct ContentView: View {
             HStack(spacing: 5) {
                 Circle().fill(stale ? Color.orange : Color.secondary).frame(width: 5, height: 5)
                     .accessibilityHidden(true)
-                Text(stale ? "Updated \(time) · Out of date" : "Updated \(time)")
+                Text(stale ? "Not updated since \(time)" : "Updated \(time)")
             }
             .help(stale ? "Scores may be out of date. Refresh to try again." : "Scores refresh automatically while this window is open.")
-        } else {
-            Text(nbaService.loadingDates.contains(dateKey) ? "Connecting to NBA…" : "Waiting for scores")
+        } else if nbaService.loadingDates.contains(dateKey) {
+            Text("Loading scores…")
         }
     }
 
-    private func stateView(icon: String, title: String, detail: String) -> some View {
+    private func stateView(title: String, detail: String) -> some View {
         VStack(spacing: 10) {
-            Image(systemName: icon).font(.largeTitle).foregroundStyle(.secondary)
             Text(title).font(.title3.weight(.semibold))
             Text(detail).font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
             Button("Try again") { Task { await nbaService.refreshAll() } }
@@ -217,6 +206,57 @@ struct ContentView: View {
         .padding(.horizontal, 30)
         .padding(.vertical, 64)
         .frame(maxWidth: .infinity)
+    }
+}
+
+private struct LoadingRowsView: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SkeletonLine(width: 54, height: 14)
+                .padding(.leading, 4)
+
+            VStack(spacing: 6) {
+                ForEach(0..<3, id: \.self) { _ in
+                    LoadingRowView()
+                }
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.top, 8)
+        .frame(maxWidth: .infinity, alignment: .top)
+    }
+}
+
+private struct LoadingRowView: View {
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 9) {
+                SkeletonLine(width: 88, height: 13)
+                SkeletonLine(width: 88, height: 13)
+            }
+            Spacer()
+            VStack(alignment: .trailing, spacing: 9) {
+                SkeletonLine(width: 42, height: 12)
+                SkeletonLine(width: 34, height: 9)
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 10)
+        .background(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(Color.primary.opacity(0.03))
+        )
+    }
+}
+
+private struct SkeletonLine: View {
+    let width: CGFloat
+    let height: CGFloat
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: height / 2, style: .continuous)
+            .fill(Color.primary.opacity(0.09))
+            .frame(width: width, height: height)
     }
 }
 
@@ -267,10 +307,10 @@ private struct DayChip: View {
         Button(action: action) {
             VStack(spacing: 1) {
                 Text(title)
-                    .font(.caption.weight(isSelected ? .semibold : .regular))
+                    .font(.caption)
                     .lineLimit(1)
                 Text(day, format: .dateTime.day())
-                    .font(.system(.title3, design: .rounded, weight: isSelected ? .semibold : .regular))
+                    .font(.system(.title3, design: .rounded))
                     .monospacedDigit()
             }
             .foregroundStyle(isSelected ? .primary : .secondary)

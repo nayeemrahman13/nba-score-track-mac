@@ -19,7 +19,7 @@ struct GameListView: View {
             emptyState
         } else {
             LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
-                section("Live", games: liveGames, isLive: true)
+                section("Live", games: liveGames)
                 section("Upcoming", games: upcomingGames)
                 section("Final", games: finishedGames)
             }
@@ -29,7 +29,7 @@ struct GameListView: View {
     }
 
     @ViewBuilder
-    private func section(_ title: String, games: [Game], isLive: Bool = false) -> some View {
+    private func section(_ title: String, games: [Game]) -> some View {
         if !games.isEmpty {
             Section {
                 ForEach(games) { game in
@@ -44,37 +44,24 @@ struct GameListView: View {
                     .transition(.opacity)
                 }
             } header: {
-                sectionHeader(title, isLive: isLive)
+                sectionHeader(title)
             }
         }
     }
 
     private var emptyState: some View {
-        VStack(spacing: 8) {
-            Image(systemName: "sportscourt")
-                .font(.largeTitle.weight(.light))
-                .foregroundStyle(.secondary)
-            Text("No games \(dayPhrase)")
-                .font(.body.weight(.medium))
-                .foregroundStyle(.secondary)
-            Text("Pick another day above.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 70)
+        Text("No games \(dayPhrase)")
+            .font(.body.weight(.medium))
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 70)
     }
 
-    private func sectionHeader(_ title: String, isLive: Bool = false) -> some View {
-        HStack(spacing: 6) {
-            Text(title.uppercased())
+    private func sectionHeader(_ title: String) -> some View {
+        HStack {
+            Text(title)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
-            if isLive {
-                Circle()
-                    .fill(.red)
-                    .frame(width: 6, height: 6)
-            }
             Spacer()
         }
         .padding(.horizontal, 14)
