@@ -71,6 +71,7 @@ struct ContentView: View {
                         }
                     }
                 }
+                .scrollIndicators(.hidden)
                 .frame(height: 440)
             }
             Divider()
